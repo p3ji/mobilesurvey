@@ -2118,28 +2118,80 @@ function AnalyzerView({ onBack }: { onBack: () => void }) {
 
 interface TrainingResource {
   id: string;
-  kind: 'video';
   title: string;
+  titleFr: string;
   description: string;
+  descriptionFr: string;
   duration: string;
-  /** YouTube video id (for inline embed). */
   youtubeId?: string;
-  /** Canonical watch URL (fallback link / "open on YouTube"). */
-  url: string;
+  /** Local versioned media asset, without extension. */
+  asset?: string;
+  /** Canonical watch URL for the existing overview. */
+  url?: string;
 }
 
 const TRAINING_RESOURCES: TrainingResource[] = [
   {
     id: 'intro-video',
-    kind: 'video',
     title: 'Introduction to Modular Survey Tools',
+    titleFr: 'Introduction aux outils d’enquête modulaires',
     description:
       'A video overview of the platform — what each module does, how surveys are created and published, and how collection data flows into the analytics dashboard.',
+    descriptionFr:
+      'Une vue d’ensemble de la plateforme : rôle des modules, création et publication des enquêtes, et circulation des données de collecte vers le tableau de bord.',
     duration: '~10 min',
     youtubeId: 'xxosyO_ZHQc',
     url: 'https://youtu.be/xxosyO_ZHQc',
   },
+  {
+    id: 'searcher-walkthrough',
+    title: 'Searcher: find and trace survey metadata',
+    titleFr: 'Searcher : trouver et retracer les métadonnées d’enquête',
+    description: 'Find a variable, narrow by subject and survey cycle, inspect source evidence and concept history, then export selected metadata.',
+    descriptionFr: 'Recherchez une variable, filtrez par sujet et cycle d’enquête, examinez les sources et l’historique des concepts, puis exportez les métadonnées sélectionnées.',
+    duration: '3:34',
+    asset: 'searcher',
+  },
+  {
+    id: 'researcher-walkthrough',
+    title: 'Researcher: follow published research back to survey data',
+    titleFr: 'Researcher : relier la recherche publiée aux données d’enquête',
+    description: 'Explore external publication trends, filter by verified attribution and cycle, inspect evidence, open related metadata, and interpret catalogue coverage.',
+    descriptionFr: 'Explorez les tendances des publications externes, filtrez selon l’attribution vérifiée et le cycle, examinez les preuves, ouvrez les métadonnées connexes et interprétez la couverture du catalogue.',
+    duration: '3:02',
+    asset: 'researcher',
+  },
+  {
+    id: 'designer-easy-walkthrough',
+    title: 'Designer — Easy Mode: build your first questionnaire',
+    titleFr: 'Designer — mode simple : créez votre premier questionnaire',
+    description: 'Add and code a question, set response options, preview the questionnaire, and test routing and validation with an exploration-only demo.',
+    descriptionFr: 'Ajoutez et codez une question, définissez les choix de réponse, prévisualisez le questionnaire et testez le cheminement et la validation avec une démonstration sans collecte.',
+    duration: '2:55',
+    asset: 'designer-easy',
+  },
+  {
+    id: 'designer-pro-walkthrough',
+    title: 'Designer — Pro Mode: author survey logic and variables',
+    titleFr: 'Designer — mode Pro : concevez les variables et la logique d’enquête',
+    description: 'Explore the instrument tree, variable roles, expressions, conditional routing, flowchart, and JSON specification using a demo instrument.',
+    descriptionFr: 'Explorez l’arborescence de l’instrument, le rôle des variables, les expressions, le cheminement conditionnel, le diagramme et la spécification JSON à l’aide d’un instrument de démonstration.',
+    duration: '3:12',
+    asset: 'designer-pro',
+  },
+  {
+    id: 'collector-walkthrough',
+    title: 'Collector: manage survey distribution and monitoring',
+    titleFr: 'Collector : gérer la diffusion et le suivi des enquêtes',
+    description: 'Tour the survey dashboard, distribution options, response monitoring, and invitation planning in the read-only demonstration.',
+    descriptionFr: 'Découvrez le tableau de bord des enquêtes, les options de diffusion, le suivi des réponses et la planification des invitations dans la démonstration en lecture seule.',
+    duration: '3:35',
+    asset: 'collector',
+  },
 ];
+
+const trainingAsset = (asset: string, extension: string) =>
+  `${import.meta.env.BASE_URL}training/${asset}.${extension}`;
 
 function TrainingView({ onBack }: { onBack: () => void }) {
   const language = useUiLanguage();
@@ -2160,6 +2212,7 @@ function TrainingView({ onBack }: { onBack: () => void }) {
       </header>
 
       <main className="hub__main">
+        <p className="train__intro">{l('Learn at your own pace with short walkthroughs of the live tools. New tutorials have English narration and captions.', 'Apprenez à votre rythme grâce à de courtes démonstrations des outils. Les nouveaux tutoriels offrent une narration et des sous-titres en anglais.')}</p>
         <div className="train__grid">
           {TRAINING_RESOURCES.map((r) => (
             <div key={r.id} className="train__card">
@@ -2167,27 +2220,42 @@ function TrainingView({ onBack }: { onBack: () => void }) {
                 <div className="train__video">
                   <iframe
                     src={`https://www.youtube-nocookie.com/embed/${r.youtubeId}`}
-                    title={r.title}
+                    title={l(r.title, r.titleFr)}
+                    loading="lazy"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     referrerPolicy="strict-origin-when-cross-origin"
                     allowFullScreen
                   />
                 </div>
               )}
+              {r.asset && (
+                <div className="train__video">
+                  <video
+                    controls
+                    playsInline
+                    preload="none"
+                    poster={trainingAsset(r.asset, 'svg')}
+                    aria-label={l(r.title, r.titleFr)}
+                  >
+                    <source src={trainingAsset(r.asset, 'mp4')} type="video/mp4" />
+                    {l('Your browser does not support embedded video.', 'Votre navigateur ne prend pas en charge la vidéo intégrée.')}
+                  </video>
+                </div>
+              )}
               <div className="train__card-body">
                 <div className="train__card-meta">
-                  <span className="train__badge train__badge--video">Video</span>
+                  <span className="train__badge train__badge--video">{l('Video', 'Vidéo')}</span>
                   <span className="train__duration">{r.duration}</span>
                 </div>
-                <h2 className="train__card-title">{r.title}</h2>
-                <p className="train__card-desc">{r.description}</p>
+                <h2 className="train__card-title">{l(r.title, r.titleFr)}</h2>
+                <p className="train__card-desc">{l(r.description, r.descriptionFr)}</p>
                 <a
                   className="train__watch-link"
-                  href={r.url}
+                  href={r.asset ? trainingAsset(r.asset, 'mp4') : r.url}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Watch on YouTube ↗
+                  {r.youtubeId ? l('Watch on YouTube ↗', 'Regarder sur YouTube ↗') : l('Open video ↗', 'Ouvrir la vidéo ↗')}
                 </a>
               </div>
             </div>
@@ -2195,7 +2263,7 @@ function TrainingView({ onBack }: { onBack: () => void }) {
         </div>
 
         <p className="train__coming-soon">
-          Written guides, walkthroughs, and worked examples — coming soon.
+          {l('Written guides and additional worked examples — coming soon.', 'Des guides écrits et d’autres exemples pratiques — à venir.')}
         </p>
       </main>
     </div>
@@ -3372,7 +3440,7 @@ const HOME_MODULES_FR: Record<string, Pick<ModuleDef, 'name' | 'tagline' | 'desc
   'statcan-assistant': { name: 'StatCan Assistant', tag: 'En construction', tagline: 'Assistant de données officielles de Statistique Canada', description: 'Posez des questions en langage naturel pour explorer, visualiser et exporter des tableaux vérifiés de Statistique Canada (EPA, IPC, population) avec contrôle de qualité Gate 0 et traçabilité complète.' },
   researcher: { name: 'Researcher', tag: 'Catalogue pilote', tagline: 'Découvrez les travaux qui utilisent les données d’enquête', description: 'Parcourez des publications évaluées provenant de l’extérieur de Statistique Canada, reliées aux enquêtes et cycles analysés.' },
   migrator: { name: 'Migrator', tag: 'En essai', tagline: 'Transformez un document Word ou texte en enquête', description: 'Collez ou importez un questionnaire. L’outil extrait les questions, déduit les types de réponse et convertit les indications de cheminement en logique de saut.' },
-  trainer: { name: 'Centre de formation', tagline: 'Vidéos et guides pour démarrer', description: 'Regardez une introduction, puis parcourez les guides sur la création d’enquêtes et la gestion de la collecte.' },
+  trainer: { name: 'Centre de formation', tagline: 'Vidéos et guides pour démarrer', description: 'Regardez une introduction, puis explorez cinq tutoriels pratiques sur la découverte, la conception de questionnaires et la gestion de la collecte.' },
   interviewer: { name: 'Mode intervieweur', tagline: 'Gestion des cas d’interview téléphonique', description: 'Consultez les cas attribués, lancez les interviews et consignez les résultats et les rappels.' },
   supervisor: { name: 'Tableau de bord du superviseur', tagline: 'Suivez les progrès des intervieweurs', description: 'Consultez les taux de réponse et répartissez les cas dans votre équipe.' },
   'designer-business': { name: 'Designer — Enquête auprès des entreprises', tag: 'En essai', tagline: 'Formulaires structurés pour les données d’entreprise', description: 'Concevez des tableaux numériques avec totaux en direct, saisie depuis Excel et contrôles d’équilibre.' },
@@ -3502,7 +3570,7 @@ function HomePage({ onNavigate }: { onNavigate: (v: HubView) => void }) {
       icon: <GraduationCap size={22} />,
       name: 'Training Hub',
       tagline: 'Videos and guides to get you started fast',
-      description: 'Video overviews, walkthroughs, and resources for learning Modular Survey Tools. Start with a 2-min intro, then explore from first survey to collection management.',
+      description: 'Start with the platform overview, then explore five practical walkthroughs of discovery, questionnaire design, and collection management.',
       status: 'live',
       href: '#trainer',
       action: () => onNavigate('trainer'),
